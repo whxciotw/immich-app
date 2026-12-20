@@ -142,6 +142,10 @@ jobs:
           # based on a shallow v3.3.6 snapshot).
           git fetch --unshallow origin 2>/dev/null || true
           git fetch -q "https://github.com/${UPSTREAM}.git" "refs/tags/${UPSTREAM_TAG}"
+          if git merge-base --is-ancestor FETCH_HEAD HEAD; then
+            echo "Upstream ${UPSTREAM_TAG} is already merged into main; skipping merge commit."
+            exit 0
+          fi
           if ! git merge --no-commit FETCH_HEAD; then
             gh issue create --repo "$GITHUB_REPOSITORY" \
               --title "Upstream merge conflict for ${UPSTREAM_TAG}" \
@@ -160,7 +164,11 @@ jobs:
             git rm --quiet --cached "$f"
             rm -f "$f"
           done
-          git commit --no-edit
+          if git diff --cached --quiet; then
+            echo "Nothing to commit after restoring fork workflow files."
+          else
+            git commit --no-edit
+          fi
 
       - name: Push synced main
         if: steps.version.outputs.should_run == 'true'
