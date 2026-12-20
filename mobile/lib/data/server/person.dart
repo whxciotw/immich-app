@@ -57,7 +57,7 @@ class PersonApiRepository extends ApiRepository {
   static Person _toPerson(PersonResponseDto dto) => .new(
     birthDate: dto.birthDate,
     id: dto.id,
-    name: dto.name,
+    name: dto.name ?? '',
     updatedAt: dto.updatedAt.orElse(null),
     isHidden: dto.isHidden,
   );
