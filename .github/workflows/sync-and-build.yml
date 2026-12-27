@@ -147,9 +147,17 @@ jobs:
             exit 0
           fi
           if ! git merge --no-commit FETCH_HEAD; then
-            gh issue create --repo "$GITHUB_REPOSITORY" \
-              --title "Upstream merge conflict for ${UPSTREAM_TAG}" \
-              --body "Automatic merge of upstream ${UPSTREAM_TAG} failed. Resolve the conflict on main manually (keep the yunshang changes), then re-run the workflow." || true
+            existing=$(gh issue list --repo "$GITHUB_REPOSITORY" --state open \
+              --search "Upstream merge conflict for ${UPSTREAM_TAG} in:title" \
+              --json number --jq '.[0].number // empty' 2>/dev/null || true)
+            if [ -n "${existing:-}" ]; then
+              gh issue comment "$existing" --repo "$GITHUB_REPOSITORY" \
+                --body "Automatic merge of upstream ${UPSTREAM_TAG} still fails." || true
+            else
+              gh issue create --repo "$GITHUB_REPOSITORY" \
+                --title "Upstream merge conflict for ${UPSTREAM_TAG}" \
+                --body "Automatic merge of upstream ${UPSTREAM_TAG} failed. Resolve the conflict on main manually (keep the yunshang changes), then re-run the workflow." || true
+            fi
             exit 1
           fi
           # The default GITHUB_TOKEN is a GitHub App token, and GitHub refuses

@@ -16,3 +16,8 @@ packages/sdk/fetch-client.ts linguist-generated=true
 *.sh text eol=lf
 
 README.md merge=ours
+
+# Fork keeps its own workflows; upstream workflow edits must not block merges
+.github/workflows/** merge=ours
+# Upstream stores main.dart with CRLF; keep raw line endings to avoid whole-file merge conflicts
+mobile/lib/main.dart -text
